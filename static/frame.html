@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Frame</title>
+  <link rel="stylesheet" href="/static/frame.css">
+</head>
+<body class="fit-mode-fit">
+  <main id="stage" class="stage" aria-label="Photo slideshow">
+    <div id="slide-a" class="slide">
+      <img class="bg-blur" alt="" aria-hidden="true">
+      <img class="fg-photo" alt="">
+    </div>
+    <div id="slide-b" class="slide">
+      <img class="bg-blur" alt="" aria-hidden="true">
+      <img class="fg-photo" alt="">
+    </div>
+
+    <div id="top-scrim" class="top-scrim hidden" aria-hidden="true"></div>
+    <div id="bottom-scrim" class="bottom-scrim" aria-hidden="true"></div>
+
+    <section id="empty-state" class="empty-state hidden" aria-live="polite">
+      <div class="empty-card">
+        <h1>No photos yet</h1>
+        <p>Scan the QR code or open the portal on your phone over local Wi-Fi to upload photos.</p>
+        <img id="empty-qr" class="qr-img" src="/api/qr.svg" alt="QR code to upload portal">
+        <a id="empty-portal-link" class="portal-link" href="/portal">Open Upload Portal</a>
+      </div>
+    </section>
+
+    <div id="overlay-layer" class="overlay-layer">
+      <div class="overlay-slot slot-top-left" data-slot="top-left"></div>
+      <div class="overlay-slot slot-top-center" data-slot="top-center"></div>
+      <div class="overlay-slot slot-top-right" data-slot="top-right">
+        <aside id="qr-card" class="qr-card hidden" aria-label="Upload portal QR code">
+          <img src="/api/qr.svg" alt="QR code to upload portal">
+          <div class="qr-caption">
+            <span class="qr-label">Manage Photos</span>
+            <span id="qr-url" class="qr-url"></span>
+          </div>
+        </aside>
+      </div>
+      <div class="overlay-slot slot-bottom-left" data-slot="bottom-left">
+        <div id="clock-block" class="clock-block">
+          <div id="clock" class="clock">--:--</div>
+          <div id="date" class="date"></div>
+        </div>
+      </div>
+      <div class="overlay-slot slot-bottom-center" data-slot="bottom-center"></div>
+      <div class="overlay-slot slot-bottom-right" data-slot="bottom-right">
+        <div id="photo-title" class="photo-title hidden"></div>
+      </div>
+    </div>
+
+    <nav id="hud" class="hud" aria-label="Slideshow controls">
+      <button id="btn-prev" class="hud-btn" type="button" title="Previous (Left Arrow)">Prev</button>
+      <button id="btn-play" class="hud-btn" type="button" title="Pause / Play (Space)">Pause</button>
+      <button id="btn-next" class="hud-btn" type="button" title="Next (Right Arrow)">Next</button>
+      <button id="btn-qr" class="hud-btn" type="button" title="Toggle QR (Q)">QR</button>
+      <a class="hud-btn hud-link" href="/portal" title="Open management portal">Portal</a>
+      <button id="btn-fullscreen" class="hud-btn hud-primary" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
+    </nav>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="/static/frame.js"></script>
+</body>
+</html>

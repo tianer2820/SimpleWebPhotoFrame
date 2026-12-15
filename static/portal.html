@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Frame Portal</title>
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Photo Frame Portal</h1>
+        <p id="photo-count" class="subtitle">Loading photos...</p>
+      </div>
+      <a class="btn btn-secondary" href="/">Open Frame</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+    <div id="status-banner" class="alert alert-success hidden" role="status"></div>
+
+    <section class="card upload-card">
+      <h2>Upload Photos</h2>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose or drop photos to upload">
+        <p class="dropzone-title">Tap to choose photos or drag &amp; drop here</p>
+        <p class="dropzone-hint">Supports JPG, PNG, WebP, and GIF (up to 50 MB each)</p>
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+      </div>
+      <p id="upload-progress" class="upload-progress hidden"></p>
+    </section>
+
+    <details class="card settings-card">
+      <summary class="settings-summary">
+        <span>Slideshow &amp; Display Settings</span>
+        <span class="summary-hint">Tap to expand</span>
+      </summary>
+      <form id="settings-form" class="settings-form">
+        <div class="field">
+          <label for="setting-interval">Slide interval (seconds)</label>
+          <div class="interval-row">
+            <input id="setting-interval" type="number" min="3" max="3600" required>
+            <div class="presets">
+              <button type="button" class="chip" data-interval="5">5s</button>
+              <button type="button" class="chip" data-interval="10">10s</button>
+              <button type="button" class="chip" data-interval="30">30s</button>
+              <button type="button" class="chip" data-interval="60">60s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="setting-order">Order</label>
+            <select id="setting-order">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Filename A–Z</option>
+              <option value="shuffle">Shuffle</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="setting-fit">Photo fit</label>
+            <select id="setting-fit">
+              <option value="fit">Fit with blurred background</option>
+              <option value="cover">Fill screen (cover)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="setting-clock">Clock format</label>
+            <select id="setting-clock">
+              <option value="24h">24-hour</option>
+              <option value="12h">12-hour</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="setting-qr" type="checkbox">
+          <span>Show upload QR code on the photo frame</span>
+        </label>
+
+        <div class="settings-divider">
+          <h3>Text Position &amp; Size</h3>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="setting-clock-position">Clock &amp; Date position</label>
+            <select id="setting-clock-position">
+              <option value="top-left">Top Left</option>
+              <option value="top-center">Top Center</option>
+              <option value="top-right">Top Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-center">Bottom Center</option>
+              <option value="bottom-right">Bottom Right</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="setting-title-position">Photo title position</label>
+            <select id="setting-title-position">
+              <option value="top-left">Top Left</option>
+              <option value="top-center">Top Center</option>
+              <option value="top-right">Top Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-center">Bottom Center</option>
+              <option value="bottom-right">Bottom Right</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <div class="slider-label-row">
+              <label for="setting-clock-scale">Clock size</label>
+              <span id="setting-clock-scale-value" class="slider-value">100%</span>
+            </div>
+            <input id="setting-clock-scale" type="range" min="50" max="200" step="5">
+          </div>
+
+          <div class="field">
+            <div class="slider-label-row">
+              <label for="setting-date-scale">Calendar date size</label>
+              <span id="setting-date-scale-value" class="slider-value">100%</span>
+            </div>
+            <input id="setting-date-scale" type="range" min="50" max="200" step="5">
+          </div>
+
+          <div class="field">
+            <div class="slider-label-row">
+              <label for="setting-title-scale">Title size</label>
+              <span id="setting-title-scale-value" class="slider-value">100%</span>
+            </div>
+            <input id="setting-title-scale" type="range" min="50" max="200" step="5">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-reset-text-layout" type="button" class="btn btn-secondary">Reset Text Layout</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </details>
+
+    <section class="gallery-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Photos</h2>
+          <span id="gallery-range" class="gallery-range"></span>
+        </div>
+        <div class="gallery-controls">
+          <label class="page-size-label" for="page-size-select">Per page</label>
+          <select id="page-size-select" class="page-size-select">
+            <option value="12">12</option>
+            <option value="24" selected>24</option>
+            <option value="48">48</option>
+          </select>
+        </div>
+      </div>
+      <nav id="pagination-top" class="pagination hidden" aria-label="Gallery pages"></nav>
+      <div id="empty-gallery" class="empty-gallery hidden">
+        No photos in the folder yet. Upload some above!
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+      <nav id="pagination-bottom" class="pagination hidden" aria-label="Gallery pages"></nav>
+    </section>
+  </main>
+
+  <dialog id="edit-dialog" class="dialog">
+    <form id="edit-form" method="dialog" class="dialog-form">
+      <h3>Edit Photo</h3>
+      <div class="field">
+        <label for="edit-title">Optional title (shown on frame)</label>
+        <input id="edit-title" type="text" maxlength="200" placeholder="Leave blank for no title">
+      </div>
+      <div class="field">
+        <label for="edit-filename">Filename</label>
+        <input id="edit-filename" type="text" maxlength="180" required>
+      </div>
+      <div class="dialog-actions">
+        <button id="edit-cancel" type="button" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/portal.js"></script>
+</body>
+</html>
