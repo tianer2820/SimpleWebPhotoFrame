@@ -31,6 +31,15 @@ class Settings(BaseModel):
     clock_scale: int = Field(default=100, ge=50, le=200)
     date_scale: int = Field(default=100, ge=50, le=200)
     title_scale: int = Field(default=100, ge=50, le=200)
+    auto_brightness: bool = False
+    day_start: str = Field(
+        default="07:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$"
+    )
+    night_start: str = Field(
+        default="21:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$"
+    )
+    day_brightness: int = Field(default=80, ge=0, le=100)
+    night_brightness: int = Field(default=20, ge=0, le=100)
 
 
 class PhotoItem(BaseModel):
@@ -80,3 +89,15 @@ class PhotoPage(BaseModel):
     page_size: int
     total: int
     total_pages: int
+
+
+class BrightnessTestRequest(BaseModel):
+    """Request body for testing a screen brightness level."""
+
+    percent: int = Field(ge=0, le=100)
+
+
+class BrightnessResponse(BaseModel):
+    """Response returned after applying a screen brightness level."""
+
+    brightness: int

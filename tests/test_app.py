@@ -355,3 +355,72 @@ def test_photos_pagination_endpoint(env: tuple[TestClient, Path, Path]) -> None:
     clamped = client.get("/api/photos/page?page=99&page_size=2").json()
     assert clamped["page"] == 3
     assert len(clamped["items"]) == 1
+
+
+def test_brightness_schedule_and_test_endpoint(
+    env: tuple[TestClient, Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from app import brightness as brightness_mod
+
+    # Normal window: 07:00 -> 21:00
+    assert brightness_mod.is_daytime(datetime(2026, 1, 1, 7, 0), "07:00", "21:00")
+    assert brightness_mod.is_daytime(datetime(2026, 1, 1, 20, 59), "07:00", "21:00")
+    assert not brightness_mod.is_daytime(datetime(2026, 1, 1, 21, 0), "07:00", "21:00")
+    assert not brightness_mod.is_daytime(datetime(2026, 1, 1, 6, 59), "07:00", "21:00")
+
+    # Overnight day window: 20:00 -> 06:00
+    assert brightness_mod.is_daytime(datetime(2026, 1, 1, 23, 30), "20:00", "06:00")
+    assert brightness_mod.is_daytime(datetime(2026, 1, 1, 5, 59), "20:00", "06:00")
+    assert not brightness_mod.is_daytime(datetime(2026, 1, 1, 12, 0), "20:00", "06:00")
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **_: object) -> SimpleNamespace:
+        calls.append(cmd)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(brightness_mod.subprocess, "run", fake_run)
+
+    client, _, _ = env
+    res = client.post("/api/brightness/test", json={"percent": 75})
+    assert res.status_code == 200
+    assert res.json() == {"brightness": 75}
+    assert calls[-1] == ["brightnessctl", "set", "75%"]
+
+    assert client.post("/api/brightness/test", json={"percent": 101}).status_code == 422
+    assert client.post("/api/brightness/test", json={"percent": -1}).status_code == 422
+
+    # Saving settings with auto_brightness enabled triggers brightnessctl
+    saved = client.put(
+        "/api/settings",
+        json={
+            "auto_brightness": True,
+            "day_start": "08:30",
+            "night_start": "22:15",
+            "day_brightness": 90,
+            "night_brightness": 15,
+        },
+    )
+    assert saved.status_code == 200
+    s_data = saved.json()
+    assert s_data["auto_brightness"] is True
+    assert s_data["day_start"] == "08:30"
+    assert s_data["night_start"] == "22:15"
+    assert s_data["day_brightness"] == 90
+    assert s_data["night_brightness"] == 15
+    assert calls[-1][0:2] == ["brightnessctl", "set"]
+
+    # Invalid time format rejected
+    assert client.put("/api/settings", json={"day_start": "25:00"}).status_code == 422
+
+    # Explicit error surfaced when brightnessctl fails
+    def fail_run(*_: object, **__: object) -> SimpleNamespace:
+        return SimpleNamespace(returncode=1, stdout="", stderr="Permission denied")
+
+    monkeypatch.setattr(brightness_mod.subprocess, "run", fail_run)
+    err_res = client.post("/api/brightness/test", json={"percent": 40})
+    assert err_res.status_code == 500
+    assert "Permission denied" in err_res.json()["detail"]

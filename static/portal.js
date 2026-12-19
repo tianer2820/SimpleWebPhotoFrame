@@ -20,6 +20,15 @@
   const settingClockScaleVal = document.getElementById("setting-clock-scale-value");
   const settingDateScaleVal = document.getElementById("setting-date-scale-value");
   const settingTitleScaleVal = document.getElementById("setting-title-scale-value");
+  const settingAutoBrightness = document.getElementById("setting-auto-brightness");
+  const settingDayStart = document.getElementById("setting-day-start");
+  const settingNightStart = document.getElementById("setting-night-start");
+  const settingDayBrightness = document.getElementById("setting-day-brightness");
+  const settingNightBrightness = document.getElementById("setting-night-brightness");
+  const settingDayBrightnessVal = document.getElementById("setting-day-brightness-value");
+  const settingNightBrightnessVal = document.getElementById("setting-night-brightness-value");
+  const btnTestDay = document.getElementById("btn-test-day");
+  const btnTestNight = document.getElementById("btn-test-night");
   const resetTextLayoutBtn = document.getElementById("btn-reset-text-layout");
 
   const emptyGallery = document.getElementById("empty-gallery");
@@ -82,6 +91,11 @@
     settingTitleScaleVal.textContent = `${settingTitleScale.value}%`;
   }
 
+  function syncBrightnessReadouts() {
+    settingDayBrightnessVal.textContent = `${settingDayBrightness.value}%`;
+    settingNightBrightnessVal.textContent = `${settingNightBrightness.value}%`;
+  }
+
   function populateSettings(settings) {
     settingInterval.value = settings.interval_seconds;
     settingOrder.value = settings.order;
@@ -93,7 +107,13 @@
     settingClockScale.value = settings.clock_scale ?? 100;
     settingDateScale.value = settings.date_scale ?? 100;
     settingTitleScale.value = settings.title_scale ?? 100;
+    settingAutoBrightness.checked = Boolean(settings.auto_brightness);
+    settingDayStart.value = settings.day_start || "07:00";
+    settingNightStart.value = settings.night_start || "21:00";
+    settingDayBrightness.value = settings.day_brightness ?? 80;
+    settingNightBrightness.value = settings.night_brightness ?? 20;
     syncScaleReadouts();
+    syncBrightnessReadouts();
   }
 
   function createActionButton(label, className, onClick) {
@@ -354,6 +374,32 @@
     input.addEventListener("input", syncScaleReadouts);
   });
 
+  [settingDayBrightness, settingNightBrightness].forEach((input) => {
+    input.addEventListener("input", syncBrightnessReadouts);
+  });
+
+  async function testBrightness(percent, label) {
+    clearError();
+    try {
+      const res = await apiJson("/api/brightness/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ percent: Number(percent) }),
+      });
+      showStatus(`Applied ${label} brightness (${res.brightness}%).`);
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  btnTestDay.addEventListener("click", () => {
+    testBrightness(settingDayBrightness.value, "day");
+  });
+
+  btnTestNight.addEventListener("click", () => {
+    testBrightness(settingNightBrightness.value, "night");
+  });
+
   resetTextLayoutBtn.addEventListener("click", () => {
     settingClockPos.value = "bottom-left";
     settingTitlePos.value = "bottom-right";
@@ -383,6 +429,11 @@
         clock_scale: Number(settingClockScale.value),
         date_scale: Number(settingDateScale.value),
         title_scale: Number(settingTitleScale.value),
+        auto_brightness: settingAutoBrightness.checked,
+        day_start: settingDayStart.value,
+        night_start: settingNightStart.value,
+        day_brightness: Number(settingDayBrightness.value),
+        night_brightness: Number(settingNightBrightness.value),
       };
       const saved = await apiJson("/api/settings", {
         method: "PUT",

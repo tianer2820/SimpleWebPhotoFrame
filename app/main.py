@@ -11,7 +11,10 @@ from fastapi import FastAPI, File, HTTPException, Query, Request, Response, Uplo
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.brightness import BrightnessError, BrightnessScheduler, set_brightness
 from app.models import (
+    BrightnessResponse,
+    BrightnessTestRequest,
     DeleteResponse,
     FrameState,
     PhotoItem,
@@ -58,16 +61,21 @@ def create_app(
     storage = PhotoStorage(photos_dir=photos_dir, thumbs_dir=Path(data_dir) / "thumbs")
     state = StateStore(data_dir=data_dir)
     sync = SyncBroker()
+    brightness = BrightnessScheduler(state=state)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         watcher = asyncio.create_task(sync.watch_folder(storage))
+        brightness_task = asyncio.create_task(brightness.run())
         try:
             yield
         finally:
             watcher.cancel()
+            brightness_task.cancel()
             with suppress(asyncio.CancelledError):
                 await watcher
+            with suppress(asyncio.CancelledError):
+                await brightness_task
 
     app = FastAPI(title="Simple Photo Frame", lifespan=lifespan)
 
@@ -249,6 +257,21 @@ def create_app(
     def update_settings(settings: Settings) -> Settings:
         saved = state.update_settings(settings)
         sync.notify("settings")
+        try:
+            brightness.apply_current(force=saved.auto_brightness)
+        except BrightnessError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Settings saved, but brightnessctl failed: {exc}",
+            ) from exc
         return saved
+
+    @app.post("/api/brightness/test", response_model=BrightnessResponse)
+    def test_brightness(body: BrightnessTestRequest) -> BrightnessResponse:
+        try:
+            set_brightness(body.percent)
+        except BrightnessError as exc:
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
+        return BrightnessResponse(brightness=body.percent)
 
     return app

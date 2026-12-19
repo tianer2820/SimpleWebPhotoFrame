@@ -154,6 +154,7 @@ body {
 
 .field input[type="text"],
 .field input[type="number"],
+.field input[type="time"],
 .field select {
   width: 100%;
   padding: 10px 12px;
@@ -250,6 +251,16 @@ body {
   width: 100%;
   accent-color: #3b82f6;
   cursor: pointer;
+}
+
+.brightness-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brightness-control-row input[type="range"] {
+  flex: 1;
 }
 
 .btn {

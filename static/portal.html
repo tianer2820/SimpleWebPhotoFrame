@@ -139,6 +139,51 @@
           </div>
         </div>
 
+        <div class="settings-divider">
+          <h3>Auto Screen Brightness (brightnessctl)</h3>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="setting-auto-brightness" type="checkbox">
+          <span>Enable automatic day/night screen brightness</span>
+        </label>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="setting-day-start">Day time starts</label>
+            <input id="setting-day-start" type="time" required>
+          </div>
+
+          <div class="field">
+            <label for="setting-night-start">Night time starts</label>
+            <input id="setting-night-start" type="time" required>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <div class="slider-label-row">
+              <label for="setting-day-brightness">Day brightness</label>
+              <span id="setting-day-brightness-value" class="slider-value">80%</span>
+            </div>
+            <div class="brightness-control-row">
+              <input id="setting-day-brightness" type="range" min="0" max="100" step="1">
+              <button id="btn-test-day" type="button" class="btn btn-secondary btn-sm">Test</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="slider-label-row">
+              <label for="setting-night-brightness">Night brightness</label>
+              <span id="setting-night-brightness-value" class="slider-value">20%</span>
+            </div>
+            <div class="brightness-control-row">
+              <input id="setting-night-brightness" type="range" min="0" max="100" step="1">
+              <button id="btn-test-night" type="button" class="btn btn-secondary btn-sm">Test</button>
+            </div>
+          </div>
+        </div>
+
         <div class="form-actions">
           <button id="btn-reset-text-layout" type="button" class="btn btn-secondary">Reset Text Layout</button>
           <button type="submit" class="btn btn-primary">Save Settings</button>
